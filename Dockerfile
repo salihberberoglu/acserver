@@ -43,8 +43,8 @@ WORKDIR /app
 # Sadece binary'yi kopyala
 COPY --from=builder /build/build/LicenseServer .
 
-# Config örneği (runtime'da mount/override edilecek)
-COPY config/ config/
+# config/ dizini runtime'da volume olarak mount edilecek
+RUN mkdir -p config logs
 
 EXPOSE 7890
 
