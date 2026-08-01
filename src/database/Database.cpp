@@ -144,7 +144,7 @@ std::shared_ptr<DatabaseConnection> Database::getConnection() {
     auto conn = pool_.front();
     pool_.pop();
     
-    // Verify connection is still valid
+    // Verify connection is still valid 
     if (!conn->isConnected()) {
         // Try to reconnect
         if (!conn->connect(config_)) {
