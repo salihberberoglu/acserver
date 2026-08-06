@@ -66,6 +66,7 @@ set(SOURCES
     src/database/Database.cpp
     src/packet/PacketHandlers.cpp
     src/crypto/Crypto.cpp
+    src/token/TokenBuilder.cpp
     src/log/Logger.cpp
 )
 
@@ -76,7 +77,7 @@ set(HEADERS
     src/packet/PacketBuffer.hpp
     src/packet/PacketRegistry.hpp
     src/packet/packets/License.hpp
-    src/packet/packets/Integrity.hpp
+    src/token/TokenBuilder.hpp
     src/database/Database.hpp
     src/crypto/Crypto.hpp
     src/log/Logger.hpp

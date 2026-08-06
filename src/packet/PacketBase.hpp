@@ -15,17 +15,9 @@ namespace packet {
 
 // Packet opcodes - add new opcodes here for modular expansion
 enum class Opcode : uint16_t {
-    // Client-LicenseServer packets (0x0100 - 0x01FF) - HMAC-based auth (MUST MATCH CLIENT)
+    // Client-LicenseServer packets (0x0100 - 0x01FF) - License validation + JWT token
     LICENSE_REQUEST         = 0x0100,  // Client -> LicenseServer
-    LICENSE_RESPONSE        = 0x0101,  // LicenseServer -> Client
-    
-    // Integrity packets (0x0200 - 0x02FF)
-    INTEGRITY_REQUEST       = 0x0200,  // Client -> LicenseServer
-    INTEGRITY_RESPONSE      = 0x0201,  // LicenseServer -> Client
-    
-    // Token packets (0x0300 - 0x03FF)
-    TOKEN_REQUEST           = 0x0300,
-    TOKEN_RESPONSE          = 0x0301,
+    LICENSE_RESPONSE        = 0x0101,  // LicenseServer -> Client (returns JWT token)
     
     // Game Server specific (0x0400 - 0x04FF)
     SERVER_REGISTER     = 0x0400,

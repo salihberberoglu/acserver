@@ -11,11 +11,14 @@ namespace licenseserver {
 namespace packet {
 
 // ============================================================================
-// License Request Packet - Client -> License Server (via Game Server relay)
+// License Request Packet - Client -> License Server
 // ============================================================================
-// Server validates by:
-//   1. Looking up license_key from database using license_id
-//   2. Checking timestamp is within acceptable range (replay protection)
+// Single request handles:
+//   1. License validation (license_id + exe_hash)
+//   2. Integrity check (dir_hash, optional)
+//   3. JWT-like token generation
+//
+// One connection = one request = one response (REST-like, stateless)
 // ============================================================================
 
 class LicenseRequestPacket : public PacketBase {
@@ -24,17 +27,20 @@ public:
     
     std::string license_id;
     std::string exe_hash;
-    uint64_t client_timestamp;
+    std::string dir_hash;              // Optional: empty if integrity check not needed
+    uint64_t client_timestamp = 0;
     
     void serialize(PacketBuffer& buffer) const override {
         buffer.writeString(license_id);
         buffer.writeString(exe_hash);
+        buffer.writeString(dir_hash);
         buffer.write<uint64_t>(client_timestamp);
     }
     
     void deserialize(PacketBuffer& buffer) override {
         license_id = buffer.readString();
         exe_hash = buffer.readString();
+        dir_hash = buffer.readString();
         client_timestamp = buffer.read<uint64_t>();
     }
     
@@ -44,8 +50,10 @@ public:
 // ============================================================================
 // License Response Packet - License Server -> Client
 // ============================================================================
-// Server authenticates itself with RSA signature on license_proof.
-// Client verifies signature using embedded public key.
+// On success, returns a JWT-like signed token that can be verified
+// offline by game servers using only the public key.
+//
+// Token format: [HEADER(3)] [PAYLOAD(variable)] [RSA_SIGNATURE(256)]
 // ============================================================================
 
 class LicenseResponsePacket : public PacketBase {
@@ -58,40 +66,30 @@ public:
         Expired = 2,
         ServerError = 3,
         ReplayAttack = 4,
+        HashMismatch = 5,       // dir_hash integrity check failed
     };
     
-    static constexpr size_t RSA_SIGNATURE_SIZE = 256;  // RSA-2048
-    
     Result result = Result::ServerError;
-    bool is_required_dirhash = false;
-    uint64_t issued_at = 0;
-    uint64_t expires_at = 0;
-    std::string license_proof;
-    std::vector<uint8_t> license_signature;  // RSA_SIGN(license_proof)
+    std::vector<uint8_t> token;        // JWT-like token bytes (only on Success)
     
     void serialize(PacketBuffer& buffer) const override {
         buffer.write<uint8_t>(static_cast<uint8_t>(result));
-        buffer.write<bool>(is_required_dirhash);
-        buffer.write<uint64_t>(issued_at);
-        buffer.write<uint64_t>(expires_at);
-        buffer.writeString(license_proof);
         if (result == Result::Success) {
-            buffer.writeBytes(license_signature);
+            buffer.write<uint16_t>(static_cast<uint16_t>(token.size()));
+            buffer.writeBytes(token);
         }
     }
     
     void deserialize(PacketBuffer& buffer) override {
         result = static_cast<Result>(buffer.read<uint8_t>());
-        is_required_dirhash = buffer.read<bool>();
-        issued_at = buffer.read<uint64_t>();
-        expires_at = buffer.read<uint64_t>();
-        license_proof = buffer.readString();
         if (result == Result::Success) {
-            license_signature = buffer.readBytes(RSA_SIGNATURE_SIZE);
+            uint16_t token_len = buffer.read<uint16_t>();
+            token = buffer.readBytes(token_len);
         }
     }
     
     void process(std::shared_ptr<network::Connection> connection) override {
+        // Response packet - no server-side processing
     }
     
     bool isSuccess() const { return result == Result::Success; }

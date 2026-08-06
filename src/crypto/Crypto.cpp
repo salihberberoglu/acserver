@@ -180,5 +180,16 @@ std::string Crypto::generateNonce(size_t length) {
     return nonce;
 }
 
+std::vector<uint8_t> Crypto::generateRandomBytes(size_t length) {
+    std::vector<uint8_t> bytes(length);
+    if (RAND_bytes(bytes.data(), static_cast<int>(length)) != 1) {
+        LOG_WARN << "[Crypto] Warning: RAND_bytes failed for generateRandomBytes";
+        for (size_t i = 0; i < length; ++i) {
+            bytes[i] = static_cast<uint8_t>(rand());
+        }
+    }
+    return bytes;
+}
+
 } // namespace crypto
 } // namespace licenseserver

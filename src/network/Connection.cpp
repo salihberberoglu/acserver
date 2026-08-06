@@ -30,6 +30,7 @@ void Connection::doHandshake() {
             if (ec) {
                 LOG_ERROR << "[Connection] TLS handshake failed from " << getRemoteAddress() 
                           << ": " << ec.message();
+                stop();
                 return;
             }
             
