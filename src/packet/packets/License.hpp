@@ -88,7 +88,7 @@ public:
         }
     }
     
-    void process(std::shared_ptr<network::Connection> connection) override {
+    void process(std::shared_ptr<network::Connection> /*connection*/) override {
         // Response packet - no server-side processing
     }
     

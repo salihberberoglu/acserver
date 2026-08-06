@@ -45,7 +45,10 @@ std::vector<uint8_t> TokenBuilder::build(
     
     // Build payload
     TokenPayload payload;
-    payload.nonce = crypto::Crypto::generateRandomBytes(NONCE_SIZE);
+    payload.nonce = []{
+        std::string nonce_str = crypto::Crypto::generateNonce(NONCE_SIZE);
+        return std::vector<uint8_t>(nonce_str.begin(), nonce_str.end());
+    }();
     payload.license_id = license_id;
     payload.issued_at = static_cast<uint64_t>(now);
     payload.expires_at = static_cast<uint64_t>(now + validity_secs);
