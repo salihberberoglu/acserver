@@ -125,8 +125,7 @@ int main(int argc, char* argv[]) {
     }
     
     LOG_INFO << "========================================";
-    LOG_INFO << "  License Server v1.0.0";
-    LOG_INFO << "  Anti-Cheat License Verification";
+    LOG_INFO << "  J3LueAC Server v" << APP_VERSION;
     LOG_INFO << "========================================";
     
     // Register signal handlers

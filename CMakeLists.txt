@@ -104,6 +104,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE ${OPENSSL_INCLUDE_DIR})
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     ASIO_STANDALONE
     ASIO_NO_DEPRECATED
+    APP_VERSION="${PROJECT_VERSION}"
 )
 
 # Install
