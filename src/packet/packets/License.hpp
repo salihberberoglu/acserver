@@ -61,12 +61,12 @@ public:
     DEFINE_PACKET_OPCODE(Opcode::LICENSE_RESPONSE)
     
     enum class Result : uint8_t {
-        Success = 0,
-        InvalidLicense = 1,
-        Expired = 2,
-        ServerError = 3,
-        ReplayAttack = 4,
-        HashMismatch = 5,       // dir_hash integrity check failed
+            ServerError = 0,
+            InvalidLicense = 1,
+            RequireDirHash = 2,
+            Expired = 3,
+            ReplayAttack = 4,
+            Success = 5
     };
     
     Result result = Result::ServerError;
