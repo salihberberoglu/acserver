@@ -17,7 +17,7 @@ struct DatabaseConfig {
     uint16_t port;
     std::string user;
     std::string password;
-       std::string database;
+    std::string database;
     uint32_t pool_size;
 };
 

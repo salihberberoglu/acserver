@@ -156,7 +156,7 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
     
     if (token_bytes.empty()) {
         LOG_ERROR << "[LicenseRequest] Token generation failed for: " << license_id;
-        response.result = LicenseResponsePacket::Result::ServerError;
+        response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::ServerError;
         connection->send(response);
         return;
     }
@@ -164,7 +164,7 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
     // ================================================================
     // SUCCESS - Send JWT token
     // ================================================================
-    response.result = LicenseResponsePacket::Result::Success;
+    response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::Success);
     response.token = std::move(token_bytes);
     
     LOG_INFO << "[LicenseRequest] SUCCESS for license: " << license_id 

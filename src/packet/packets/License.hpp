@@ -65,9 +65,9 @@ public:
             InvalidLicense = 1,
             RequireDirHash = 2,
             HashMismatch = 3,
-            Expired = 4,
-            ReplayAttack = 5,
-            Success = 6
+            Expired = 3,
+            ReplayAttack = 4,
+            Success = 5
     };
     
     uint8_t result;
