@@ -35,7 +35,7 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
     if (remote_ip.empty()) 
     {
         LOG_ERROR << "[LicenseRequest] Failed to get remote IP";
-        response.result = LicenseResponsePacket::Result::ServerError;
+        response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::ServerError);
         connection->send(response);
         return;
     }
@@ -49,9 +49,9 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
         std::string license_id;
         std::string exe_hash;
         std::string dir_hash;
-        bool required_dirhash = false;
-        int64_t expires_in = 0;
-        bool found = false;
+        bool required_dirhash;
+        int64_t expires_in;
+        bool found;
     } license;
 
     db.executeWithConnection([&](database::DatabaseConnection& conn) -> bool {
@@ -78,14 +78,14 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
     
     if (!license.found) {
         LOG_INFO << "[LicenseRequest] License not found: " << license_id;
-        response.result = LicenseResponsePacket::Result::InvalidLicense;
+        response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::InvalidLicense);
         connection->send(response);
         return;
     }
 
     if (license.exe_hash != exe_hash) {
         LOG_INFO << "[LicenseRequest] Invalid exe_hash for license: " << license_id;
-        response.result = LicenseResponsePacket::Result::InvalidLicense;
+        response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::InvalidLicense);
         connection->send(response);
         return;
     }
@@ -96,7 +96,7 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
     
     if (now > license.expires_in) {
         LOG_INFO << "[LicenseRequest] License expired: " << license_id;
-        response.result = LicenseResponsePacket::Result::Expired;
+        response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::Expired);
         connection->send(response);
         return;
     }
@@ -108,7 +108,7 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
     if (time_diff > TIMESTAMP_WINDOW) {
         LOG_INFO << "[LicenseRequest] Timestamp out of range (diff=" << time_diff << "s): " 
                  << license_id;
-        response.result = LicenseResponsePacket::Result::ReplayAttack;
+        response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::ReplayAttack);
         connection->send(response);
         return;
     }
@@ -125,7 +125,7 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
         if (dir_hash.empty()) {
             LOG_INFO << "[LicenseRequest] Integrity required but dir_hash not provided: " 
                      << license_id;
-            response.result = LicenseResponsePacket::Result::HashMismatch;
+            response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::RequireDirHash);
             connection->send(response);
             return;
         }
@@ -134,7 +134,7 @@ void LicenseRequestPacket::process(std::shared_ptr<network::Connection> connecti
             LOG_INFO << "[LicenseRequest] Hash mismatch for license: " << license_id;
             LOG_INFO << "[LicenseRequest]   Expected: " << license.dir_hash;
             LOG_INFO << "[LicenseRequest]   Received: " << dir_hash;
-            response.result = LicenseResponsePacket::Result::HashMismatch;
+            response.result = static_cast<uint8_t>(LicenseResponsePacket::Result::HashMismatch);
             connection->send(response);
             return;
         }

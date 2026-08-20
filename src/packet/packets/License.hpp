@@ -64,35 +64,30 @@ public:
             ServerError = 0,
             InvalidLicense = 1,
             RequireDirHash = 2,
-            Expired = 3,
-            ReplayAttack = 4,
-            Success = 5
+            HashMismatch = 3,
+            Expired = 4,
+            ReplayAttack = 5,
+            Success = 6
     };
     
-    Result result = Result::ServerError;
+    uint8_t result;
     std::vector<uint8_t> token;        // JWT-like token bytes (only on Success)
     
     void serialize(PacketBuffer& buffer) const override {
-        buffer.write<uint8_t>(static_cast<uint8_t>(result));
-        if (result == Result::Success) {
-            buffer.write<uint16_t>(static_cast<uint16_t>(token.size()));
-            buffer.writeBytes(token);
-        }
+        buffer.write<uint8_t>(result);
+        buffer.write<uint16_t>(static_cast<uint16_t>(token.size()));
+        buffer.writeBytes(token);
     }
     
     void deserialize(PacketBuffer& buffer) override {
-        result = static_cast<Result>(buffer.read<uint8_t>());
-        if (result == Result::Success) {
-            uint16_t token_len = buffer.read<uint16_t>();
-            token = buffer.readBytes(token_len);
-        }
+        result = buffer.read<uint8_t>();
+        uint16_t token_len = buffer.read<uint16_t>();
+        token = buffer.readBytes(token_len);
     }
     
     void process(std::shared_ptr<network::Connection> /*connection*/) override {
         // Response packet - no server-side processing
     }
-    
-    bool isSuccess() const { return result == Result::Success; }
 };
 
 } // namespace packet
